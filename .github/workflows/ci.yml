@@ -265,16 +265,22 @@ jobs:
         shell: bash
         env:
           # Need a D3D12 device with SM 6.6: no GPU here, and Wine has no WARP.
-          # The Windows job runs them on WARP.
+          # The Windows job runs them on WARP. The other tests in these
+          # modules pass under Wine.
           SKIP: >-
-            --skip emit::buffer_tests::gpu::
-            --skip emit::lower::perm::tests::gpu::
+            --skip emit::buffer_tests::gpu::d16_data_of_integer_views_picked_from_the_heap_keeps_its_bits
+            --skip emit::buffer_tests::gpu::normalized_buffer_formats_load_correctly_rounded_quotients
+            --skip emit::buffer_tests::gpu::normalized_buffer_formats_load_their_ends_exactly
+            --skip emit::buffer_tests::gpu::normalized_codes_truncate_back_to_themselves
+            --skip emit::lower::perm::tests::gpu::indexed_read_empty_range_for_unavailable_base_vgpr_returns_zero
+            --skip emit::lower::perm::tests::gpu::indexed_read_handles_non_power_of_two_ranges_and_oob
+            --skip emit::lower::perm::tests::gpu::perm_b32_constant_and_dynamic_selectors_match_rdna2
         run: |
           set +e -u
           unset DISPLAY WAYLAND_DISPLAY
           # shellcheck disable=SC2206 # SKIP is a list of words
           skip=($SKIP)
-          table="| Test binary | Exit | Passed | Failed | Ignored |"$'\n'"|---|---|---|---|---|"
+          table="| Test binary | Exit | Passed | Failed | Ignored | Skipped |"$'\n'"|---|---|---|---|---|---|"
           bad=()
           while IFS=$'\t' read -r manifest exe; do
             name="$(basename "$exe")"
@@ -288,9 +294,9 @@ jobs:
             result="$(grep '^test result: ' "$log")"
             count() { sed -n "s/.* \([0-9]*\) $1.*/\1/p" <<< "$result"; }
             if [ -n "$result" ]; then
-              row="| $name | $code | $(count passed) | $(count failed) | $(count ignored) |"
+              row="| $name | $code | $(count passed) | $(count failed) | $(count ignored) | $(count filtered) |"
             else
-              row="| $name | $code | no test result line | | |"
+              row="| $name | $code | no test result line | | | |"
             fi
             table+=$'\n'"$row"
             if [ "$code" -ne 0 ] || ! grep -q '^test result: ok\.' "$log"; then
