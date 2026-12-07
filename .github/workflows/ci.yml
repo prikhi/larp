@@ -185,7 +185,7 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q --no-install-recommends \
-            wine wine64 clang lld llvm libvulkan1 mesa-vulkan-drivers
+            wine wine64 clang lld llvm libvulkan1 mesa-vulkan-drivers xvfb xauth
           wine --version
           clang --version | head -n 1
           dpkg-query -W mesa-vulkan-drivers
@@ -267,7 +267,7 @@ jobs:
 
       # D3D12 for the tests that need a device: vkd3d-proton's d3d12 and
       # d3d12core in the prefix (chosen over Wine's own in the test step), on
-      # Mesa's software Vulkan driver, lavapipe. No GPU and no display.
+      # Mesa's software Vulkan driver, lavapipe: no GPU needed.
       - name: Install vkd3d-proton into the Wine prefix
         if: steps.filter.outputs.code_changed == 'true'
         run: |
@@ -283,9 +283,12 @@ jobs:
       # Runs every binary, then fails if any failed. Wine can report exit 0
       # for a binary that stopped partway, so a binary passes only with exit
       # 0 and libtest's `test result: ok.` line.
+      # Under Xvfb: vkd3d-proton needs VK_KHR_win32_surface, which this Wine
+      # offers only with a display (without one, creating the Vulkan instance
+      # fails with VK_ERROR_EXTENSION_NOT_PRESENT).
       - name: Run test binaries under Wine
         if: steps.filter.outputs.code_changed == 'true'
-        shell: bash
+        shell: xvfb-run --auto-servernum bash --noprofile --norc {0}
         env:
           WINEDLLOVERRIDES: mscoree,mshtml=;winemenubuilder.exe=d;d3d12,d3d12core=n
           WINE_D3D_CONFIG: renderer=no3d
@@ -301,7 +304,6 @@ jobs:
           VKD3D_SHADER_CACHE_PATH: "0"
         run: |
           set +e -u
-          unset DISPLAY WAYLAND_DISPLAY
           table="| Test binary | Exit | Passed | Failed | Ignored | Skipped |"$'\n'"|---|---|---|---|---|---|"
           bad=()
           while IFS=$'\t' read -r manifest exe; do
@@ -338,7 +340,7 @@ jobs:
       # larp-shader no SM 6.6 device on lavapipe.
       - name: Diagnose the D3D12 device
         if: failure()
-        shell: bash
+        shell: xvfb-run --auto-servernum bash --noprofile --norc {0}
         env:
           WINEDLLOVERRIDES: mscoree,mshtml=;winemenubuilder.exe=d;d3d12,d3d12core=n
           WINE_D3D_CONFIG: renderer=no3d
@@ -350,7 +352,7 @@ jobs:
           VK_LOADER_DEBUG: error,warn,driver
         run: |
           set +e
-          unset DISPLAY WAYLAND_DISPLAY
+          echo "DISPLAY=$DISPLAY"
           ls -la "$WINEPREFIX/drive_c/windows/system32/d3d12"*.dll
           cat "$VK_DRIVER_FILES"
           exe="$(grep -o '[^	]*larp_shader-[^	]*\.exe$' "$RUNNER_TEMP/tests.tsv")"
