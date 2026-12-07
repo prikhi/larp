@@ -189,7 +189,9 @@ jobs:
           wine --version
           clang --version | head -n 1
           dpkg-query -W mesa-vulkan-drivers
-          test -f /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+          dpkg -L mesa-vulkan-drivers | grep 'icd\.d/lvp_icd.*\.json$' > lvp-icd
+          echo "VK_DRIVER_FILES=$(cat lvp-icd)" >> "$GITHUB_ENV"
+          cat lvp-icd && rm lvp-icd
 
       - name: Install Rust toolchain (rust-toolchain.toml) and cargo-xwin
         if: steps.filter.outputs.code_changed == 'true'
@@ -287,7 +289,7 @@ jobs:
         env:
           WINEDLLOVERRIDES: mscoree,mshtml=;winemenubuilder.exe=d;d3d12,d3d12core=n
           WINE_D3D_CONFIG: renderer=no3d
-          VK_DRIVER_FILES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+          # VK_DRIVER_FILES (set at install) names lavapipe alone.
           # lavapipe lacks residencyNonResidentStrict, so vkd3d-proton caps
           # it at feature level 11_1, and FP32 denormal controls, so at shader
           # model 6.0; larp-shader's device tests need 12_0 and 6.6. These make
