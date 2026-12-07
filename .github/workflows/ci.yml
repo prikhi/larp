@@ -336,31 +336,3 @@ jobs:
             exit 1
           fi
 
-      # FORK-ONLY DIAGNOSTIC (drop before upstream): why vkd3d-proton gives
-      # larp-shader no SM 6.6 device on lavapipe.
-      - name: Diagnose the D3D12 device
-        if: failure()
-        shell: xvfb-run --auto-servernum bash --noprofile --norc {0}
-        env:
-          WINEDLLOVERRIDES: mscoree,mshtml=;winemenubuilder.exe=d;d3d12,d3d12core=n
-          WINE_D3D_CONFIG: renderer=no3d
-          VKD3D_FEATURE_LEVEL: "12_0"
-          VKD3D_SHADER_MODEL: "6_6"
-          VKD3D_SHADER_CACHE_PATH: "0"
-          VKD3D_DEBUG: info
-          WINEDEBUG: err+all,warn+vulkan,+loaddll
-          VK_LOADER_DEBUG: error,warn,driver
-        run: |
-          set +e
-          echo "DISPLAY=$DISPLAY"
-          ls -la "$WINEPREFIX/drive_c/windows/system32/d3d12"*.dll
-          cat "$VK_DRIVER_FILES"
-          exe="$(grep -o '[^	]*larp_shader-[^	]*\.exe$' "$RUNNER_TEMP/tests.tsv")"
-          cd crates/larp-shader && wine "$exe" --exact \
-            emit::lower::perm::tests::gpu::perm_b32_constant_and_dynamic_selectors_match_rdna2 \
-            > "$RUNNER_TEMP/diag.log" 2>&1
-          echo "exit $?"
-          grep -v 'Loaded L"C:\\windows\\system32\\\(ntdll\|kernel\|ucrt\|msvcrt\|api-ms\)' \
-            "$RUNNER_TEMP/diag.log" | cut -c1-300 | head -n 500
-          echo "== vkd3d / vulkan lines"
-          grep -iE "vkd3d|vulkan|d3d12" "$RUNNER_TEMP/diag.log" | cut -c1-300 | head -n 200
