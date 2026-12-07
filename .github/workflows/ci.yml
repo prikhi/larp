@@ -152,6 +152,9 @@ jobs:
       CARGO_XWIN_VERSION: v0.24.2
       CARGO_XWIN_SHA256: b17075336a26dbbb11e6ad02c91b198da175f2fab7e252ca60cce532ab61337d
       XWIN_ARCH: x86_64
+      DXC_RELEASE: v1.10.2611
+      DXC_ASSET: linux_dxc_2026_11_25.x86_x64.tar.gz
+      DXC_SHA256: 71ee050836a94a9086dd8dfae37c7aa82e7bec55743f4601c3c38d6fb648f005
     steps:
       - uses: actions/checkout@v4
         with:
@@ -195,9 +198,36 @@ jobs:
           rm cargo-xwin.tar.gz
           cargo xwin --version
 
-      - name: Cache Microsoft CRT and SDK
+      # apps/larp's build script compiles the replacement shaders with dxc.
+      - name: Install dxc
         if: steps.filter.outputs.code_changed == 'true'
-        uses: actions/cache@v4
+        run: |
+          curl -fsSL -o dxc.tar.gz \
+            "https://github.com/microsoft/DirectXShaderCompiler/releases/download/$DXC_RELEASE/$DXC_ASSET"
+          echo "$DXC_SHA256  dxc.tar.gz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/dxc"
+          tar -xzf dxc.tar.gz -C "$RUNNER_TEMP/dxc"
+          rm dxc.tar.gz
+          echo "DXC=$RUNNER_TEMP/dxc/bin/dxc" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/dxc/bin/dxc" --version
+
+      # Saved as soon as it is downloaded (a cold download took 8.5 min), so a
+      # later failing step does not throw it away.
+      - name: Restore Microsoft CRT and SDK
+        id: xwin-cache
+        if: steps.filter.outputs.code_changed == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.xwin-cache
+          key: xwin-${{ env.CARGO_XWIN_VERSION }}-${{ env.XWIN_ARCH }}
+
+      - name: Download Microsoft CRT and SDK
+        if: steps.filter.outputs.code_changed == 'true' && steps.xwin-cache.outputs.cache-hit != 'true'
+        run: cargo xwin cache xwin
+
+      - name: Save Microsoft CRT and SDK
+        if: steps.filter.outputs.code_changed == 'true' && steps.xwin-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
         with:
           path: ~/.xwin-cache
           key: xwin-${{ env.CARGO_XWIN_VERSION }}-${{ env.XWIN_ARCH }}
@@ -205,6 +235,8 @@ jobs:
       - name: Cache Cargo dependencies
         if: steps.filter.outputs.code_changed == 'true'
         uses: Swatinem/rust-cache@v2
+        with:
+          cache-on-failure: true
 
       - name: Build Windows test binaries
         if: steps.filter.outputs.code_changed == 'true'
