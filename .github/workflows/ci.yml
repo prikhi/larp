@@ -257,34 +257,50 @@ jobs:
           } >> "$GITHUB_ENV"
           WINEPREFIX="$RUNNER_TEMP/wineprefix" WINEDEBUG=-all wineboot --init
 
-      # Wine can report exit 0 for a binary that stopped partway, so every
-      # binary must also print libtest's `test result: ok.` line.
+      # Runs every binary, then fails if any failed. Wine can report exit 0
+      # for a binary that stopped partway, so a binary passes only with exit
+      # 0 and libtest's `test result: ok.` line.
       - name: Run test binaries under Wine
         if: steps.filter.outputs.code_changed == 'true'
         shell: bash
+        env:
+          # Need a D3D12 device with SM 6.6: no GPU here, and Wine has no WARP.
+          # The Windows job runs them on WARP.
+          SKIP: >-
+            --skip emit::buffer_tests::gpu::
+            --skip emit::lower::perm::tests::gpu::
         run: |
-          set -uo pipefail
+          set +e -u
           unset DISPLAY WAYLAND_DISPLAY
-          echo "| Test binary | Exit | Result |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          # shellcheck disable=SC2206 # SKIP is a list of words
+          skip=($SKIP)
+          table="| Test binary | Exit | Passed | Failed | Ignored |"$'\n'"|---|---|---|---|---|"
           bad=()
           while IFS=$'\t' read -r manifest exe; do
             name="$(basename "$exe")"
-            echo "::group::$name"
             log="$RUNNER_TEMP/$name.log"
+            echo "::group::$name"
             (cd "$(dirname "$manifest")" &&
-              CARGO_MANIFEST_DIR="$PWD" wine "$exe") 2>&1 | tee "$log"
-            code=${PIPESTATUS[0]}
+              CARGO_MANIFEST_DIR="$PWD" wine "$exe" "${skip[@]}") > "$log" 2>&1
+            code=$?
+            cat "$log"
             echo "::endgroup::"
-            summary="$(grep '^test result: ' "$log" || true)"
-            echo "$name: exit $code; ${summary:-no test result line}"
-            echo "| $name | $code | ${summary:-no test result line} |" >> "$GITHUB_STEP_SUMMARY"
+            result="$(grep '^test result: ' "$log")"
+            count() { sed -n "s/.* \([0-9]*\) $1.*/\1/p" <<< "$result"; }
+            if [ -n "$result" ]; then
+              row="| $name | $code | $(count passed) | $(count failed) | $(count ignored) |"
+            else
+              row="| $name | $code | no test result line | | |"
+            fi
+            table+=$'\n'"$row"
             if [ "$code" -ne 0 ] || ! grep -q '^test result: ok\.' "$log"; then
-              echo "::error::$name: exit $code; ${summary:-no test result line}"
+              echo "::error::$name: exit $code; ${result:-no test result line}"
               bad+=("$name")
             fi
           done < "$RUNNER_TEMP/tests.tsv"
-          wineserver -k || true
+          wineserver -k
+          echo "$table"
+          echo "$table" >> "$GITHUB_STEP_SUMMARY"
           if [ ${#bad[@]} -ne 0 ]; then
             echo "Failed under Wine: ${bad[*]}"
             exit 1
