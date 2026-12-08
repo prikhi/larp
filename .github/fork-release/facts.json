@@ -1,0 +1,27 @@
+{
+  "release": "v1.2.6-linux-rc.2",
+  "release_url": "https://github.com/larpcity/larp/releases/tag/v1.2.6-linux-rc.2",
+  "base_commit": "7531692b4a9f5af73311c6f89a891a54cb6a4164",
+  "commit": "34c0cdfbc56c70f684c8862ca6e8e1e447548daf",
+  "snapshot": "play-20261208T182734Z",
+  "snapshot_url": "https://github.com/prikhi/larp/tree/play-20261208T182734Z",
+  "cache": "FULL",
+  "items": [
+    {
+      "md": "[LarpCity main at a832093c](https://github.com/larpcity/larp/commit/a832093c05da0d8dd28c70ad0251b0569ab690c3) (2026-12-08)",
+      "plain": "LarpCity main at a832093c (2026-12-08)"
+    },
+    {
+      "md": "extra change: pipeline blobs: a deferred compute pipeline is passed over while warming",
+      "plain": "extra change: pipeline blobs: a deferred compute pipeline is passed over while warming"
+    },
+    {
+      "md": "[#432](https://github.com/larpcity/larp/pull/432) Shaders: the tiled shadow programs translate exactly on 32-lane hosts, plus: Shaders: Keep ir/tests.rs Among The Translator's Sources",
+      "plain": "#432 Shaders: the tiled shadow programs translate exactly on 32-lane hosts, plus: Shaders: Keep ir/tests.rs Among The Translator's Sources"
+    },
+    {
+      "md": "[#3431](https://github.com/larpcity/larp/pull/3431) fix(gpu/samplers): list the title's last two static samplers",
+      "plain": "#3431 fix(gpu/samplers): list the title's last two static samplers"
+    }
+  ]
+}
