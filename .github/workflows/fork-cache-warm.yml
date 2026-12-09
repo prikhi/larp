@@ -1,0 +1,80 @@
+# Saves the Rust build cache that the fork's release runs read.
+#
+# A run reads only caches saved on its own branch or on the default branch,
+# and every release builds a new play-* branch, so the cache is saved here,
+# on main, from a build of the newest play-* snapshot (or of the given ref).
+# The release workflow (.github/workflows/fork-release.yml on
+# prikhi/fork-release-ci) restores it and never saves. Its toolchain and
+# cache steps are repeated below: the cache keys match only while the two
+# agree. Weekly, as GitHub evicts a cache no run has read for 7 days.
+name: Fork build cache
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build (default the newest play-* branch)
+        required: false
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fork-cache-warm
+  cancel-in-progress: false
+
+jobs:
+  warm:
+    name: Build a snapshot and save its cache
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Pick the snapshot
+        id: pick
+        env:
+          REF: ${{ inputs.ref }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          if [[ -z "$REF" ]]; then
+            REF="$(git ls-remote --heads "$REPO_URL" 'play-*' | cut -f2 | sed 's|^refs/heads/||' | sort | tail -n 1)"
+          fi
+          [[ -n "$REF" ]] || { echo 'no play-* branch to build' >&2; exit 1; }
+          echo "building $REF"
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the snapshot
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.pick.outputs.ref }}
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+
+      - name: Install the Rust toolchain
+        run: |
+          rustup toolchain install
+          keep="$(rustup show active-toolchain | cut -d' ' -f1)"
+          rustup toolchain list --quiet | { grep -vx "$keep" || true; } | xargs -r -n1 rustup toolchain uninstall
+          rustup toolchain list
+
+      - name: Restore and save the Rust build cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: fork-build
+          cache-directories: ~/.cache/cargo-xwin
+
+      - name: Build larp.exe
+        env:
+          SOURCE_DATE_EPOCH: 315532800
+        run: |
+          start=$(date +%s)
+          flake="$RUNNER_TEMP/flake" && mkdir -p "$flake" && cp flake.nix flake.lock "$flake/"
+          nix shell --inputs-from "path:$flake" nixpkgs#cargo-xwin nixpkgs#llvmPackages_latest.clang-unwrapped \
+            nixpkgs#llvmPackages_latest.lld nixpkgs#llvmPackages_latest.llvm nixpkgs#directx-shader-compiler \
+            -c linux/build.sh --install-toolchain
+          echo "build seconds: $(( $(date +%s) - start ))"
+          sha256sum target/x86_64-pc-windows-msvc/release/larp.exe
+          du -sh target ~/.cache/cargo-xwin ~/.cargo/registry 2> /dev/null || true
