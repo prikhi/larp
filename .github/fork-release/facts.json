@@ -1,0 +1,88 @@
+{
+  "release": "v1.3.0-linux-rc.1",
+  "release_url": "https://github.com/larpcity/larp/releases/tag/v1.3.0-linux-rc.1",
+  "base_commit": "fcd3dfe30a7f11f6700bfceb682f82789486462a",
+  "commit": "a2d607c4c80dca9e427b73bdbd9a33e90ea0a55e",
+  "snapshot": "play-20261209T015355Z",
+  "snapshot_url": "https://github.com/prikhi/larp/tree/play-20261209T015355Z",
+  "cache": "FULL",
+  "items": [
+    {
+      "md": "extra change: pipeline blobs: a deferred compute pipeline is passed over while warming",
+      "plain": "extra change: pipeline blobs: a deferred compute pipeline is passed over while warming",
+      "pr": 0
+    },
+    {
+      "md": "[LarpCity main at 2fb7dd36](https://github.com/larpcity/larp/commit/2fb7dd361ce79b3435ecc588574a5b20a5040785) (2026-12-09), adding [2 commits](https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...2fb7dd361ce79b3435ecc588574a5b20a5040785) to the base release",
+      "plain": "LarpCity main at 2fb7dd36 (2026-12-09), adding 2 commits (https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...2fb7dd361ce79b3435ecc588574a5b20a5040785) to the base release",
+      "pr": 0
+    },
+    {
+      "md": "[#3445](https://github.com/larpcity/larp/pull/3445) fix(gpu): one static-sampler order on Windows and Wine, one list, one blob-name path, adding [4 commits](https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...35ec62ab3ee8c5bd6292d330020725db4bedc83a) to the base release",
+      "plain": "#3445 fix(gpu): one static-sampler order on Windows and Wine, one list, one blob-name path, adding 4 commits (https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...35ec62ab3ee8c5bd6292d330020725db4bedc83a) to the base release",
+      "pr": 3445
+    },
+    {
+      "md": "[#3431](https://github.com/larpcity/larp/pull/3431) fix(gpu/samplers): list the title's last two static samplers, adding [8 commits](https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...7c7c932f2d7e9e248cf6b6d0f73c25a10d338491) to the base release",
+      "plain": "#3431 fix(gpu/samplers): list the title's last two static samplers, adding 8 commits (https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...7c7c932f2d7e9e248cf6b6d0f73c25a10d338491) to the base release",
+      "pr": 3431
+    },
+    {
+      "md": "[#3824](https://github.com/larpcity/larp/pull/3824) linux: skip an old proton-cachyos on RADV by its version file, not its folder name",
+      "plain": "#3824 linux: skip an old proton-cachyos on RADV by its version file, not its folder name",
+      "pr": 3824
+    },
+    {
+      "md": "[#3518](https://github.com/larpcity/larp/pull/3518) fix(gpu/blobs): guard GetCachedBlob pointers and slice lengths, with our hardening ([1 commit](https://github.com/prikhi/larp/compare/0551737bc842e88dd879d45842f8d64db0671aec...d2e98e4e4d4fcda2e4b4723f56fbdf483c31ad92)), adding [3 commits](https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...d2e98e4e4d4fcda2e4b4723f56fbdf483c31ad92) to the base release",
+      "plain": "#3518 fix(gpu/blobs): guard GetCachedBlob pointers and slice lengths, with our hardening (1 commit (https://github.com/prikhi/larp/compare/0551737bc842e88dd879d45842f8d64db0671aec...d2e98e4e4d4fcda2e4b4723f56fbdf483c31ad92)), adding 3 commits (https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...d2e98e4e4d4fcda2e4b4723f56fbdf483c31ad92) to the base release",
+      "pr": 3518
+    },
+    {
+      "md": "[#2253](https://github.com/larpcity/larp/pull/2253) perf(gpu): start copy-queue uploads ahead of texture_send in Host::submit, with our hardening ([7 commits](https://github.com/prikhi/larp/compare/f58f891c04f59bc03a221be01c4cb6a5945a21cc...6b357af7015b60a783a207f7bfc79d732b038294)), adding [10 commits](https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...6b357af7015b60a783a207f7bfc79d732b038294) to the base release",
+      "plain": "#2253 perf(gpu): start copy-queue uploads ahead of texture_send in Host::submit, with our hardening (7 commits (https://github.com/prikhi/larp/compare/f58f891c04f59bc03a221be01c4cb6a5945a21cc...6b357af7015b60a783a207f7bfc79d732b038294)), adding 10 commits (https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...6b357af7015b60a783a207f7bfc79d732b038294) to the base release",
+      "pr": 2253
+    },
+    {
+      "md": "[#3249](https://github.com/larpcity/larp/pull/3249) fix(shader): read point samples as texel loads on the Linux/Proton path, with our hardening ([6 commits](https://github.com/prikhi/larp/compare/586e5198621d160fad08ba1372eb97bf4ffdde5a...895100611bd5af98034f3ea865e6bd0f4af8f560)), adding [9 commits](https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...895100611bd5af98034f3ea865e6bd0f4af8f560) to the base release",
+      "plain": "#3249 fix(shader): read point samples as texel loads on the Linux/Proton path, with our hardening (6 commits (https://github.com/prikhi/larp/compare/586e5198621d160fad08ba1372eb97bf4ffdde5a...895100611bd5af98034f3ea865e6bd0f4af8f560)), adding 9 commits (https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...895100611bd5af98034f3ea865e6bd0f4af8f560) to the base release",
+      "pr": 3249
+    },
+    {
+      "md": "[#2998](https://github.com/larpcity/larp/pull/2998) Bound atmospheric fog tile worklists to the visible grid, with our hardening ([1 commit](https://github.com/prikhi/larp/compare/4038c384c1622e623893829af245d3a32d9a61c9...82d0c145f4cc26ee10276a66d3b5470414ef7bbe)), adding [6 commits](https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...82d0c145f4cc26ee10276a66d3b5470414ef7bbe) to the base release",
+      "plain": "#2998 Bound atmospheric fog tile worklists to the visible grid, with our hardening (1 commit (https://github.com/prikhi/larp/compare/4038c384c1622e623893829af245d3a32d9a61c9...82d0c145f4cc26ee10276a66d3b5470414ef7bbe)), adding 6 commits (https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...82d0c145f4cc26ee10276a66d3b5470414ef7bbe) to the base release",
+      "pr": 2998
+    },
+    {
+      "md": "[#1957](https://github.com/larpcity/larp/pull/1957) fix(shaders): bind the cascade tile list as R32_UINT, with our hardening ([3 commits](https://github.com/prikhi/larp/compare/391b31a439129fb53abb9ed071b2ef2c6cbe2255...a2bfb426f2e54c1bc9376224cde80ac3f5fbd77a)), adding [5 commits](https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...a2bfb426f2e54c1bc9376224cde80ac3f5fbd77a) to the base release",
+      "plain": "#1957 fix(shaders): bind the cascade tile list as R32_UINT, with our hardening (3 commits (https://github.com/prikhi/larp/compare/391b31a439129fb53abb9ed071b2ef2c6cbe2255...a2bfb426f2e54c1bc9376224cde80ac3f5fbd77a)), adding 5 commits (https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...a2bfb426f2e54c1bc9376224cde80ac3f5fbd77a) to the base release",
+      "pr": 1957
+    },
+    {
+      "md": "[#995](https://github.com/larpcity/larp/pull/995) perf(rt): gate rt_counts atomics behind LARP_RT_COUNTS in non-diagnostics builds, with our hardening ([2 commits](https://github.com/prikhi/larp/compare/1959a3a622679231d27b212ed45a280713db9520...706ae0f51b4419356aafcf99a49d72654fea6ed4)), adding [8 commits](https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...706ae0f51b4419356aafcf99a49d72654fea6ed4) to the base release",
+      "plain": "#995 perf(rt): gate rt_counts atomics behind LARP_RT_COUNTS in non-diagnostics builds, with our hardening (2 commits (https://github.com/prikhi/larp/compare/1959a3a622679231d27b212ed45a280713db9520...706ae0f51b4419356aafcf99a49d72654fea6ed4)), adding 8 commits (https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...706ae0f51b4419356aafcf99a49d72654fea6ed4) to the base release",
+      "pr": 995
+    },
+    {
+      "md": "[#844](https://github.com/larpcity/larp/pull/844) shader: LARP_LOOP_EXIT keeps a lane's loops bounded after it meets a limit, with our hardening ([5 commits](https://github.com/prikhi/larp/compare/88e555b1d2478a090023d5768d51a0803ce9d591...92afbb5ea53518697d8eff49d3975ca47b4e73a4)), adding [9 commits](https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...92afbb5ea53518697d8eff49d3975ca47b4e73a4) to the base release",
+      "plain": "#844 shader: LARP_LOOP_EXIT keeps a lane's loops bounded after it meets a limit, with our hardening (5 commits (https://github.com/prikhi/larp/compare/88e555b1d2478a090023d5768d51a0803ce9d591...92afbb5ea53518697d8eff49d3975ca47b4e73a4)), adding 9 commits (https://github.com/larpcity/larp/compare/fcd3dfe30a7f11f6700bfceb682f82789486462a...92afbb5ea53518697d8eff49d3975ca47b4e73a4) to the base release",
+      "pr": 844
+    }
+  ],
+  "help": [
+    {
+      "md": "If texture loading looks wrong, try `LARP_EARLY_UPLOADS=0` in `~/.config/larp/linux.env`: if that fixes it, the cause is [#2253](https://github.com/larpcity/larp/pull/2253).",
+      "plain": "If texture loading looks wrong, try LARP_EARLY_UPLOADS=0 in ~/.config/larp/linux.env: if that fixes it, the cause is #2253 (https://github.com/larpcity/larp/pull/2253).",
+      "pr": 2253
+    },
+    {
+      "md": "If texture sampling looks wrong, try `LARP_SHADER_POINT_LOADS=0` in `~/.config/larp/linux.env`: if that fixes it, the cause is [#3249](https://github.com/larpcity/larp/pull/3249).",
+      "plain": "If texture sampling looks wrong, try LARP_SHADER_POINT_LOADS=0 in ~/.config/larp/linux.env: if that fixes it, the cause is #3249 (https://github.com/larpcity/larp/pull/3249).",
+      "pr": 3249
+    },
+    {
+      "md": "**Experiment (off by default):** `LARP_LOOP_EXIT=1` in `~/.config/larp/linux.env` makes a shader loop that reaches its limit leave through its own exit, as on Windows. Watch for shapes or pixels that look wrong, and any change in smoothness. It comes with [#844](https://github.com/larpcity/larp/pull/844).",
+      "plain": "Experiment (off by default): LARP_LOOP_EXIT=1 in ~/.config/larp/linux.env makes a shader loop that reaches its limit leave through its own exit, as on Windows. Watch for shapes or pixels that look wrong, and any change in smoothness. It comes with #844 (https://github.com/larpcity/larp/pull/844).",
+      "pr": 844
+    }
+  ]
+}
