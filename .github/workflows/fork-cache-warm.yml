@@ -2,7 +2,8 @@
 #
 # A run reads only caches saved on its own branch or on the default branch,
 # and every release builds a new play-* branch, so the cache is saved here,
-# on main, from a build of the newest play-* snapshot (or of the given ref).
+# on main, from a build of the newest snapshot, play-<UTC time> (or of the
+# given ref; test branches such as play-ci-test-* are never picked).
 # The release workflow (.github/workflows/fork-release.yml on
 # prikhi/fork-release-ci) restores it and never saves. Its toolchain and
 # cache steps are repeated below: the cache keys match only while the two
@@ -13,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: Branch, tag or commit to build (default the newest play-* branch)
+        description: Branch, tag or commit to build (default the newest play-<UTC time> branch)
         required: false
   schedule:
     - cron: '17 6 * * 1'
@@ -38,7 +39,8 @@ jobs:
           REPO_URL: ${{ github.server_url }}/${{ github.repository }}
         run: |
           if [[ -z "$REF" ]]; then
-            REF="$(git ls-remote --heads "$REPO_URL" 'play-*' | cut -f2 | sed 's|^refs/heads/||' | sort | tail -n 1)"
+            REF="$(git ls-remote --heads "$REPO_URL" 'play-*' | cut -f2 | sed 's|^refs/heads/||' |
+              { grep -E '^play-[0-9]{8}T[0-9]{6}Z$' || true; } | sort | tail -n 1)"
           fi
           [[ -n "$REF" ]] || { echo 'no play-* branch to build' >&2; exit 1; }
           echo "building $REF"
